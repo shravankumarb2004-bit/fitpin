@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FitPin – Track Everything</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0b0f1a;
+    --card: #141926;
+    --card2: #1c2337;
+    --border: #252d42;
+    --accent: #00e5a0;
+    --accent2: #ff6b6b;
+    --accent3: #ffa94d;
+    --accent4: #74c0fc;
+    --text: #e8edf7;
+    --muted: #7a86a0;
+    --radius: 18px;
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── TOP NAV ── */
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 28px;
+    background: rgba(11,15,26,.92);
+    backdrop-filter: blur(14px);
+    position: sticky; top: 0; z-index: 100;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo { font-family: var(--font-head); font-size: 1.5rem; font-weight: 800; letter-spacing: -0.5px; }
+  .logo span { color: var(--accent); }
+  .nav-date { font-size: .85rem; color: var(--muted); }
+  .nav-tabs { display: flex; gap: 6px; }
+  .nav-tab {
+    padding: 8px 18px; border-radius: 50px; border: 1px solid var(--border);
+    background: transparent; color: var(--muted); cursor: pointer;
+    font-family: var(--font-body); font-size: .85rem; font-weight: 500;
+    transition: all .2s;
+  }
+  .nav-tab.active, .nav-tab:hover { background: var(--accent); color: #000; border-color: var(--accent); }
+
+  /* ── LAYOUT ── */
+  .app { display: grid; grid-template-columns: 300px 1fr; gap: 20px; padding: 24px 28px; max-width: 1280px; margin: 0 auto; }
+
+  /* ── SIDEBAR ── */
+  .sidebar { display: flex; flex-direction: column; gap: 16px; }
+
+  /* ── RING CARD ── */
+  .ring-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 24px; text-align: center;
+  }
+  .ring-card h3 { font-family: var(--font-head); font-size: .9rem; color: var(--muted); margin-bottom: 16px; text-transform: uppercase; letter-spacing: 1px; }
+  .ring-wrap { position: relative; width: 160px; height: 160px; margin: 0 auto 16px; }
+  .ring-wrap svg { transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: var(--border); stroke-width: 10; }
+  .ring-fill { fill: none; stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset .8s cubic-bezier(.4,0,.2,1); }
+  .ring-label { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); }
+  .ring-label .val { font-family: var(--font-head); font-size: 1.8rem; font-weight: 800; }
+  .ring-label .unit { font-size: .75rem; color: var(--muted); }
+  .ring-stats { display: flex; justify-content: space-around; }
+  .ring-stat .rs-num { font-family: var(--font-head); font-size: 1.1rem; font-weight: 700; }
+  .ring-stat .rs-label { font-size: .72rem; color: var(--muted); margin-top: 2px; }
+
+  /* ── MACROS CARD ── */
+  .macro-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px;
+  }
+  .macro-card h3 { font-family: var(--font-head); font-size: .85rem; color: var(--muted); margin-bottom: 16px; text-transform: uppercase; letter-spacing: 1px; }
+  .macro-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .macro-row:last-child { margin-bottom: 0; }
+  .macro-icon { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+  .macro-info { flex: 1; }
+  .macro-name { font-size: .8rem; color: var(--muted); }
+  .macro-val { font-family: var(--font-head); font-size: 1rem; font-weight: 700; }
+  .macro-bar-wrap { height: 5px; background: var(--border); border-radius: 99px; margin-top: 4px; }
+  .macro-bar { height: 5px; border-radius: 99px; transition: width .8s; }
+
+  /* ── STREAK CARD ── */
+  .streak-card {
+    background: linear-gradient(135deg, #1c2337 0%, #141926 100%);
+    border: 1px solid var(--border); border-radius: var(--radius); padding: 20px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .streak-fire { font-size: 2.4rem; }
+  .streak-num { font-family: var(--font-head); font-size: 2rem; font-weight: 800; color: var(--accent3); }
+  .streak-label { font-size: .8rem; color: var(--muted); }
+
+  /* ── MAIN AREA ── */
+  .main { display: flex; flex-direction: column; gap: 20px; }
+
+  /* ── HERO STEPS ── */
+  .hero-steps {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 28px; display: flex; align-items: center; gap: 28px;
+  }
+  .steps-big { flex: 1; }
+  .steps-big .label { font-size: .85rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .steps-num { font-family: var(--font-head); font-size: 4rem; font-weight: 800; color: var(--accent); line-height: 1; }
+  .steps-goal { font-size: .85rem; color: var(--muted); margin-top: 6px; }
+  .steps-progress { flex: 1; }
+  .steps-bar-wrap { height: 14px; background: var(--border); border-radius: 99px; overflow: hidden; margin-bottom: 8px; }
+  .steps-bar { height: 100%; background: linear-gradient(90deg, var(--accent), #00b37a); border-radius: 99px; transition: width .8s; }
+  .steps-sub { display: flex; gap: 20px; margin-top: 14px; }
+  .steps-sub-item { text-align: center; }
+  .steps-sub-item .sv { font-family: var(--font-head); font-size: 1.2rem; font-weight: 700; }
+  .steps-sub-item .sl { font-size: .72rem; color: var(--muted); }
+  .steps-input-row { display: flex; gap: 10px; margin-top: 18px; }
+  .steps-input-row input {
+    flex: 1; background: var(--card2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 14px; color: var(--text); font-size: .9rem; font-family: var(--font-body);
+    outline: none; transition: border-color .2s;
+  }
+  .steps-input-row input:focus { border-color: var(--accent); }
+  .steps-input-row input::placeholder { color: var(--muted); }
+  .btn {
+    padding: 10px 20px; border-radius: 10px; border: none; cursor: pointer;
+    font-family: var(--font-body); font-weight: 600; font-size: .9rem; transition: all .2s;
+  }
+  .btn-accent { background: var(--accent); color: #000; }
+  .btn-accent:hover { background: #00c98a; }
+  .btn-muted { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+  .btn-muted:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── FOOD LOG ── */
+  .food-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px;
+  }
+  .food-card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .food-card-head h2 { font-family: var(--font-head); font-size: 1.1rem; font-weight: 700; }
+  .meal-section { margin-bottom: 20px; }
+  .meal-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--card2); border-radius: 12px; margin-bottom: 8px; }
+  .meal-title { font-weight: 600; font-size: .9rem; display: flex; align-items: center; gap: 8px; }
+  .meal-cals { font-family: var(--font-head); font-size: .85rem; color: var(--muted); }
+  .food-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px; border-radius: 10px; margin-bottom: 6px;
+    border: 1px solid transparent; transition: all .2s; cursor: default;
+  }
+  .food-item:hover { background: var(--card2); border-color: var(--border); }
+  .food-name { font-size: .88rem; font-weight: 500; }
+  .food-serving { font-size: .75rem; color: var(--muted); margin-top: 2px; }
+  .food-macros { display: flex; gap: 14px; align-items: center; }
+  .food-macro-badge { text-align: center; }
+  .food-macro-badge .fmv { font-family: var(--font-head); font-size: .9rem; font-weight: 700; }
+  .food-macro-badge .fml { font-size: .65rem; color: var(--muted); }
+  .food-del { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1.1rem; padding: 4px; border-radius: 6px; transition: all .2s; }
+  .food-del:hover { background: #ff6b6b22; color: var(--accent2); }
+
+  /* ── ADD FOOD FORM ── */
+  .add-food-form {
+    background: var(--card2); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px; margin-top: 12px;
+  }
+  .add-food-form h4 { font-family: var(--font-head); font-size: .9rem; margin-bottom: 14px; color: var(--accent); }
+  .form-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; gap: 10px; }
+  .form-grid input, .form-grid select {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 9px 12px; color: var(--text); font-size: .85rem; font-family: var(--font-body);
+    outline: none; transition: border-color .2s; width: 100%;
+  }
+  .form-grid input:focus, .form-grid select:focus { border-color: var(--accent); }
+  .form-grid input::placeholder { color: var(--muted); }
+  .form-grid select option { background: var(--card2); }
+  .form-actions { display: flex; gap: 10px; margin-top: 12px; }
+
+  /* ── WEEKLY CHART ── */
+  .chart-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px;
+  }
+  .chart-card h2 { font-family: var(--font-head); font-size: 1.1rem; font-weight: 700; margin-bottom: 20px; }
+  .chart-wrap { display: flex; align-items: flex-end; gap: 10px; height: 120px; }
+  .chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; }
+  .chart-bar-wrap { flex: 1; display: flex; align-items: flex-end; width: 100%; }
+  .chart-bar { width: 100%; border-radius: 8px 8px 0 0; transition: height .8s cubic-bezier(.4,0,.2,1); min-height: 4px; }
+  .chart-day { font-size: .72rem; color: var(--muted); }
+  .chart-val { font-size: .7rem; color: var(--muted); }
+
+  /* ── GOALS PANEL ── */
+  .goals-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px;
+  }
+  .goals-card h2 { font-family: var(--font-head); font-size: 1.1rem; font-weight: 700; margin-bottom: 18px; }
+  .goals-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .goal-item { background: var(--card2); border-radius: 12px; padding: 16px; }
+  .goal-label { font-size: .78rem; color: var(--muted); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+  .goal-input {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 12px; color: var(--text); font-size: 1rem; font-family: var(--font-head); font-weight: 700;
+    outline: none; width: 100%; transition: border-color .2s;
+  }
+  .goal-input:focus { border-color: var(--accent); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 28px; right: 28px; z-index: 999;
+    background: var(--accent); color: #000; font-weight: 600; font-family: var(--font-body);
+    padding: 12px 22px; border-radius: 12px; font-size: .9rem;
+    transform: translateY(80px); opacity: 0; transition: all .3s cubic-bezier(.4,0,.2,1);
+    pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ── TABS (mobile) ── */
+  .section { display: none; }
+  .section.active { display: flex; flex-direction: column; gap: 20px; }
+
+  /* ── RESPONSIVE ── */
+  @media(max-width:900px) {
+    .app { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr 1fr; }
+    .hero-steps { flex-direction: column; }
+  }
+  @media(max-width:600px) {
+    nav { flex-wrap: wrap; gap: 10px; }
+    .nav-tabs { width: 100%; overflow-x: auto; }
+    .steps-num { font-size: 2.8rem; }
+    .form-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ── PILL TAG ── */
+  .pill { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: .72rem; font-weight: 600; }
+  .pill-green { background: #00e5a022; color: var(--accent); }
+  .pill-red { background: #ff6b6b22; color: var(--accent2); }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+  /* animations */
+  @keyframes fadeUp { from { opacity:0; transform:translateY(16px);} to {opacity:1; transform:none;} }
+  .ring-card, .macro-card, .streak-card, .hero-steps, .food-card, .chart-card, .goals-card {
+    animation: fadeUp .5s ease both;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Fit<span>Pin</span></div>
+  <div class="nav-date" id="navDate"></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="setTab('dashboard')">Dashboard</button>
+    <button class="nav-tab" onclick="setTab('food')">Food Log</button>
+    <button class="nav-tab" onclick="setTab('steps')">Steps</button>
+    <button class="nav-tab" onclick="setTab('goals')">Goals</button>
+  </div>
+</nav>
+
+<div class="app" id="appRoot">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+
+    <!-- CALORIE RING -->
+    <div class="ring-card">
+      <h3>Calories Today</h3>
+      <div class="ring-wrap">
+        <svg width="160" height="160" viewBox="0 0 160 160">
+          <circle class="ring-bg" cx="80" cy="80" r="68"/>
+          <circle class="ring-fill" id="calRing" cx="80" cy="80" r="68"
+            stroke="var(--accent2)" stroke-dasharray="427" stroke-dashoffset="427"/>
+        </svg>
+        <div class="ring-label">
+          <div class="val" id="calVal">0</div>
+          <div class="unit">kcal eaten</div>
+        </div>
+      </div>
+      <div class="ring-stats">
+        <div class="ring-stat"><div class="rs-num" id="calGoalDisp">2000</div><div class="rs-label">Goal</div></div>
+        <div class="ring-stat"><div class="rs-num" id="calRemaining">2000</div><div class="rs-label">Remaining</div></div>
+        <div class="ring-stat"><div class="rs-num" id="calBurned">0</div><div class="rs-label">Burned</div></div>
+      </div>
+    </div>
+
+    <!-- PROTEIN RING -->
+    <div class="ring-card">
+      <h3>Protein Today</h3>
+      <div class="ring-wrap">
+        <svg width="160" height="160" viewBox="0 0 160 160">
+          <circle class="ring-bg" cx="80" cy="80" r="68"/>
+          <circle class="ring-fill" id="proRing" cx="80" cy="80" r="68"
+            stroke="var(--accent4)" stroke-dasharray="427" stroke-dashoffset="427"/>
+        </svg>
+        <div class="ring-label">
+          <div class="val" id="proVal">0</div>
+          <div class="unit">g eaten</div>
+        </div>
+      </div>
+      <div class="ring-stats">
+        <div class="ring-stat"><div class="rs-num" id="proGoalDisp">150</div><div class="rs-label">Goal</div></div>
+        <div class="ring-stat"><div class="rs-num" id="proRemaining">150</div><div class="rs-label">Remaining</div></div>
+      </div>
+    </div>
+
+    <!-- MACROS -->
+    <div class="macro-card">
+      <h3>Macros</h3>
+      <div class="macro-row">
+        <div class="macro-icon" style="background:#ff6b6b22">🥩</div>
+        <div class="macro-info">
+          <div class="macro-name">Protein</div>
+          <div class="macro-val"><span id="mProVal">0</span>g / <span id="mProGoal">150</span>g</div>
+          <div class="macro-bar-wrap"><div class="macro-bar" id="mProBar" style="width:0%;background:var(--accent4)"></div></div>
+        </div>
+      </div>
+      <div class="macro-row">
+        <div class="macro-icon" style="background:#ffa94d22">🍞</div>
+        <div class="macro-info">
+          <div class="macro-name">Carbs</div>
+          <div class="macro-val"><span id="mCarbVal">0</span>g / <span id="mCarbGoal">250</span>g</div>
+          <div class="macro-bar-wrap"><div class="macro-bar" id="mCarbBar" style="width:0%;background:var(--accent3)"></div></div>
+        </div>
+      </div>
+      <div class="macro-row">
+        <div class="macro-icon" style="background:#00e5a022">🥑</div>
+        <div class="macro-info">
+          <div class="macro-name">Fat</div>
+          <div class="macro-val"><span id="mFatVal">0</span>g / <span id="mFatGoal">65</span>g</div>
+          <div class="macro-bar-wrap"><div class="macro-bar" id="mFatBar" style="width:0%;background:var(--accent)"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STREAK -->
+    <div class="streak-card">
+      <div class="streak-fire">🔥</div>
+      <div>
+        <div class="streak-num" id="streakNum">1</div>
+        <div class="streak-label">Day Streak</div>
+        <div style="font-size:.72rem;color:var(--muted);margin-top:4px">Keep it up!</div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- STEPS HERO -->
+    <div class="hero-steps section active" id="tab-steps" style="display:flex">
+      <div class="steps-big">
+        <div class="label">Steps Today</div>
+        <div class="steps-num" id="stepsNum">0</div>
+        <div class="steps-goal">Goal: <span id="stepsGoalDisp">10,000</span> steps</div>
+        <div class="steps-sub">
+          <div class="steps-sub-item"><div class="sv" id="distVal">0.0</div><div class="sl">km</div></div>
+          <div class="steps-sub-item"><div class="sv" id="activeVal">0</div><div class="sl">Active min</div></div>
+          <div class="steps-sub-item"><div class="sv" id="stepCalVal">0</div><div class="sl">kcal burned</div></div>
+        </div>
+      </div>
+      <div class="steps-progress" style="flex:1.2">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+          <span style="font-size:.8rem;color:var(--muted)">Progress</span>
+          <span style="font-size:.8rem;font-family:var(--font-head);font-weight:700" id="stepsPct">0%</span>
+        </div>
+        <div class="steps-bar-wrap"><div class="steps-bar" id="stepsBar" style="width:0%"></div></div>
+        <div class="steps-input-row">
+          <input type="number" id="stepsInput" placeholder="Enter steps (e.g. 3500)" min="0" max="99999"/>
+          <button class="btn btn-accent" onclick="addSteps()">Add</button>
+          <button class="btn btn-muted" onclick="resetSteps()">Reset</button>
+        </div>
+        <!-- Quick add buttons -->
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+          <button class="btn btn-muted" style="padding:6px 14px;font-size:.78rem" onclick="quickSteps(500)">+500</button>
+          <button class="btn btn-muted" style="padding:6px 14px;font-size:.78rem" onclick="quickSteps(1000)">+1K</button>
+          <button class="btn btn-muted" style="padding:6px 14px;font-size:.78rem" onclick="quickSteps(2500)">+2.5K</button>
+          <button class="btn btn-muted" style="padding:6px 14px;font-size:.78rem" onclick="quickSteps(5000)">+5K</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOD LOG -->
+    <div class="food-card section active" id="tab-food" style="display:block">
+      <div class="food-card-head">
+        <h2>🍽 Food Log</h2>
+        <button class="btn btn-accent" onclick="toggleAddForm()">+ Add Food</button>
+      </div>
+
+      <!-- Add food form (hidden by default) -->
+      <div class="add-food-form" id="addFoodForm" style="display:none">
+        <h4>➕ Log a Food Item</h4>
+        <div class="form-grid">
+          <input type="text" id="fName" placeholder="Food name (e.g. Chicken Breast)"/>
+          <input type="number" id="fCals" placeholder="Calories" min="0"/>
+          <input type="number" id="fPro" placeholder="Protein (g)" min="0"/>
+          <input type="number" id="fCarb" placeholder="Carbs (g)" min="0"/>
+          <input type="number" id="fFat" placeholder="Fat (g)" min="0"/>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:10px">
+          <select id="fMeal" style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:9px 12px;color:var(--text);font-size:.85rem;font-family:var(--font-body);outline:none;">
+            <option value="Breakfast">🌅 Breakfast</option>
+            <option value="Lunch">☀️ Lunch</option>
+            <option value="Dinner">🌙 Dinner</option>
+            <option value="Snacks">🍎 Snacks</option>
+          </select>
+          <input type="text" id="fServing" placeholder="Serving (e.g. 100g)" style="flex:1;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:9px 12px;color:var(--text);font-size:.85rem;font-family:var(--font-body);outline:none;"/>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-accent" onclick="addFood()">Log Food</button>
+          <button class="btn btn-muted" onclick="toggleAddForm()">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Quick-add popular foods -->
+      <div style="margin:14px 0 4px;font-size:.78rem;color:var(--muted)">Quick Add:</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+        <button class="btn btn-muted" style="padding:6px 12px;font-size:.78rem" onclick="quickFood('Egg (1 large)',78,6,0,5,'Breakfast','1 egg')">🥚 Egg</button>
+        <button class="btn btn-muted" style="padding:6px 12px;font-size:.78rem" onclick="quickFood('Chicken Breast',165,31,0,3,'Lunch','100g')">🍗 Chicken</button>
+        <button class="btn btn-muted" style="padding:6px 12px;font-size:.78rem" onclick="quickFood('Brown Rice',216,5,45,2,'Lunch','1 cup')">🍚 Brown Rice</button>
+        <button class="btn btn-muted" style="padding:6px 12px;font-size:.78rem" onclick="quickFood('Banana',89,1,23,0,'Snacks','1 medium')">🍌 Banana</button>
+        <button class="btn btn-muted" style="padding:6px 12px;font-size:.78rem" onclick="quickFood('Whey Protein Shake',120,25,3,2,'Snacks','1 scoop')">🥛 Whey</button>
+        <button class="btn btn-muted" style="padding:6px 12px;font-size:.78rem" onclick="quickFood('Oatmeal',150,5,27,3,'Breakfast','½ cup')">🥣 Oats</button>
+      </div>
+
+      <div id="mealSections"></div>
+    </div>
+
+    <!-- WEEKLY CHART -->
+    <div class="chart-card section active" id="tab-chart" style="display:block">
+      <h2>📊 Weekly Steps</h2>
+      <div class="chart-wrap" id="weekChart"></div>
+    </div>
+
+    <!-- GOALS -->
+    <div class="goals-card section" id="tab-goals">
+      <h2>🎯 Daily Goals</h2>
+      <div class="goals-grid">
+        <div class="goal-item">
+          <div class="goal-label">🦶 Steps Goal</div>
+          <input class="goal-input" type="number" id="gSteps" value="10000" onchange="saveGoals()"/>
+        </div>
+        <div class="goal-item">
+          <div class="goal-label">🔥 Calorie Goal (kcal)</div>
+          <input class="goal-input" type="number" id="gCals" value="2000" onchange="saveGoals()"/>
+        </div>
+        <div class="goal-item">
+          <div class="goal-label">🥩 Protein Goal (g)</div>
+          <input class="goal-input" type="number" id="gPro" value="150" onchange="saveGoals()"/>
+        </div>
+        <div class="goal-item">
+          <div class="goal-label">🍞 Carbs Goal (g)</div>
+          <input class="goal-input" type="number" id="gCarb" value="250" onchange="saveGoals()"/>
+        </div>
+        <div class="goal-item">
+          <div class="goal-label">🥑 Fat Goal (g)</div>
+          <input class="goal-input" type="number" id="gFat" value="65" onchange="saveGoals()"/>
+        </div>
+        <div class="goal-item">
+          <div class="goal-label">⚖️ Body Weight (kg)</div>
+          <input class="goal-input" type="number" id="gWeight" value="70" onchange="saveGoals()"/>
+        </div>
+      </div>
+      <div style="margin-top:16px">
+        <button class="btn btn-accent" onclick="saveGoals();showToast('Goals saved! 🎯')">Save Goals</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ──────────────────── STATE ────────────────────
+let state = {
+  steps: 0,
+  foods: [],
+  goals: { steps: 10000, cals: 2000, pro: 150, carb: 250, fat: 65, weight: 70 },
+  streak: 1,
+  weeklySteps: [7200, 9100, 6800, 11200, 8400, 5600, 0],
+  lastUpdated: new Date().toDateString()
+};
+
+// Load from localStorage
+function loadState() {
+  try {
+    const s = localStorage.getItem('fitpin_state');
+    if (s) {
+      const loaded = JSON.parse(s);
+      // Reset daily data if new day
+      if (loaded.lastUpdated !== new Date().toDateString()) {
+        loaded.steps = 0;
+        loaded.foods = [];
+        loaded.weeklySteps = [...(loaded.weeklySteps||[]).slice(1), 0];
+        loaded.lastUpdated = new Date().toDateString();
+        loaded.streak = (loaded.streak || 0) + 1;
+      }
+      state = { ...state, ...loaded };
+    }
+  } catch(e) {}
+}
+
+function saveState() {
+  try { localStorage.setItem('fitpin_state', JSON.stringify(state)); } catch(e) {}
+}
+
+// ──────────────────── DATE ────────────────────
+function updateDate() {
+  const d = new Date();
+  document.getElementById('navDate').textContent = d.toLocaleDateString('en-IN', { weekday:'long', month:'long', day:'numeric' });
+}
+
+// ──────────────────── TABS ────────────────────
+function setTab(tab) {
+  document.querySelectorAll('.nav-tab').forEach((t,i) => {
+    const tabs = ['dashboard','food','steps','goals'];
+    t.classList.toggle('active', tabs[i] === tab);
+  });
+
+  // Show/hide sections based on tab
+  const showAll = tab === 'dashboard';
+  document.getElementById('tab-steps').style.display = (showAll || tab === 'steps') ? 'flex' : 'none';
+  document.getElementById('tab-food').style.display = (showAll || tab === 'food') ? 'block' : 'none';
+  document.getElementById('tab-chart').style.display = (showAll || tab === 'steps') ? 'block' : 'none';
+  document.getElementById('tab-goals').style.display = tab === 'goals' ? 'flex' : 'none';
+  document.getElementById('sidebar').style.display = (showAll || tab === 'dashboard') ? 'flex' : 'none';
+}
+
+// ──────────────────── STEPS ────────────────────
+function addSteps() {
+  const v = parseInt(document.getElementById('stepsInput').value) || 0;
+  if (v <= 0) { showToast('Enter valid steps! 👟'); return; }
+  state.steps = Math.min(state.steps + v, 99999);
+  state.weeklySteps[6] = state.steps;
+  document.getElementById('stepsInput').value = '';
+  saveState();
+  updateUI();
+  showToast(`+${v.toLocaleString()} steps added! 🚶`);
+}
+
+function quickSteps(n) {
+  state.steps = Math.min(state.steps + n, 99999);
+  state.weeklySteps[6] = state.steps;
+  saveState(); updateUI();
+  showToast(`+${n.toLocaleString()} steps! 💪`);
+}
+
+function resetSteps() {
+  state.steps = 0;
+  state.weeklySteps[6] = 0;
+  saveState(); updateUI();
+  showToast('Steps reset for today.');
+}
+
+// ──────────────────── FOOD ────────────────────
+function toggleAddForm() {
+  const f = document.getElementById('addFoodForm');
+  f.style.display = f.style.display === 'none' ? 'block' : 'none';
+}
+
+function addFood() {
+  const name = document.getElementById('fName').value.trim();
+  const cals = parseFloat(document.getElementById('fCals').value) || 0;
+  const pro = parseFloat(document.getElementById('fPro').value) || 0;
+  const carb = parseFloat(document.getElementById('fCarb').value) || 0;
+  const fat = parseFloat(document.getElementById('fFat').value) || 0;
+  const meal = document.getElementById('fMeal').value;
+  const serving = document.getElementById('fServing').value || '1 serving';
+
+  if (!name) { showToast('Please enter a food name!'); return; }
+
+  state.foods.push({ id: Date.now(), name, cals, pro, carb, fat, meal, serving });
+  ['fName','fCals','fPro','fCarb','fFat','fServing'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('addFoodForm').style.display = 'none';
+  saveState(); updateUI();
+  showToast(`${name} logged! 🍽`);
+}
+
+function quickFood(name, cals, pro, carb, fat, meal, serving) {
+  state.foods.push({ id: Date.now(), name, cals, pro, carb, fat, meal, serving });
+  saveState(); updateUI();
+  showToast(`${name} logged! ✅`);
+}
+
+function deleteFood(id) {
+  state.foods = state.foods.filter(f => f.id !== id);
+  saveState(); updateUI();
+  showToast('Item removed.');
+}
+
+// ──────────────────── GOALS ────────────────────
+function saveGoals() {
+  state.goals.steps = parseInt(document.getElementById('gSteps').value) || 10000;
+  state.goals.cals = parseInt(document.getElementById('gCals').value) || 2000;
+  state.goals.pro = parseInt(document.getElementById('gPro').value) || 150;
+  state.goals.carb = parseInt(document.getElementById('gCarb').value) || 250;
+  state.goals.fat = parseInt(document.getElementById('gFat').value) || 65;
+  state.goals.weight = parseInt(document.getElementById('gWeight').value) || 70;
+  saveState(); updateUI();
+}
+
+// ──────────────────── UPDATE UI ────────────────────
+function updateUI() {
+  const { steps, foods, goals, weeklySteps, streak } = state;
+
+  // Steps
+  const stepsPct = Math.min(steps / goals.steps, 1);
+  document.getElementById('stepsNum').textContent = steps.toLocaleString();
+  document.getElementById('stepsGoalDisp').textContent = goals.steps.toLocaleString();
+  document.getElementById('stepsBar').style.width = (stepsPct * 100) + '%';
+  document.getElementById('stepsPct').textContent = Math.round(stepsPct * 100) + '%';
+  document.getElementById('distVal').textContent = (steps * 0.00075).toFixed(1);
+  document.getElementById('activeVal').textContent = Math.round(steps / 100);
+  const stepCals = Math.round(steps * 0.04);
+  document.getElementById('stepCalVal').textContent = stepCals;
+  document.getElementById('calBurned').textContent = stepCals;
+
+  // Totals from food
+  const totalCals = foods.reduce((s,f) => s + f.cals, 0);
+  const totalPro = foods.reduce((s,f) => s + f.pro, 0);
+  const totalCarb = foods.reduce((s,f) => s + f.carb, 0);
+  const totalFat = foods.reduce((s,f) => s + f.fat, 0);
+
+  // Calorie ring
+  const calPct = Math.min(totalCals / goals.cals, 1);
+  const circumference = 427;
+  document.getElementById('calRing').style.strokeDashoffset = circumference - (circumference * calPct);
+  document.getElementById('calVal').textContent = Math.round(totalCals);
+  document.getElementById('calGoalDisp').textContent = goals.cals;
+  document.getElementById('calRemaining').textContent = Math.max(0, goals.cals - Math.round(totalCals) + stepCals);
+
+  // Protein ring
+  const proPct = Math.min(totalPro / goals.pro, 1);
+  document.getElementById('proRing').style.strokeDashoffset = circumference - (circumference * proPct);
+  document.getElementById('proVal').textContent = Math.round(totalPro);
+  document.getElementById('proGoalDisp').textContent = goals.pro;
+  document.getElementById('proRemaining').textContent = Math.max(0, goals.pro - Math.round(totalPro));
+
+  // Macros
+  document.getElementById('mProVal').textContent = Math.round(totalPro);
+  document.getElementById('mProGoal').textContent = goals.pro;
+  document.getElementById('mProBar').style.width = Math.min(totalPro / goals.pro * 100, 100) + '%';
+  document.getElementById('mCarbVal').textContent = Math.round(totalCarb);
+  document.getElementById('mCarbGoal').textContent = goals.carb;
+  document.getElementById('mCarbBar').style.width = Math.min(totalCarb / goals.carb * 100, 100) + '%';
+  document.getElementById('mFatVal').textContent = Math.round(totalFat);
+  document.getElementById('mFatGoal').textContent = goals.fat;
+  document.getElementById('mFatBar').style.width = Math.min(totalFat / goals.fat * 100, 100) + '%';
+
+  // Streak
+  document.getElementById('streakNum').textContent = streak;
+
+  // Goals inputs
+  document.getElementById('gSteps').value = goals.steps;
+  document.getElementById('gCals').value = goals.cals;
+  document.getElementById('gPro').value = goals.pro;
+  document.getElementById('gCarb').value = goals.carb;
+  document.getElementById('gFat').value = goals.fat;
+  document.getElementById('gWeight').value = goals.weight;
+  document.getElementById('stepsGoalDisp').textContent = goals.steps.toLocaleString();
+
+  // Goal display in sidebar
+  document.getElementById('proGoalDisp').textContent = goals.pro;
+  document.getElementById('calGoalDisp').textContent = goals.cals;
+
+  // Render meal sections
+  renderMeals(foods);
+
+  // Weekly chart
+  renderChart(weeklySteps);
+}
+
+const MEAL_ICONS = { Breakfast:'🌅', Lunch:'☀️', Dinner:'🌙', Snacks:'🍎' };
+
+function renderMeals(foods) {
+  const meals = ['Breakfast','Lunch','Dinner','Snacks'];
+  const el = document.getElementById('mealSections');
+  el.innerHTML = '';
+  meals.forEach(meal => {
+    const items = foods.filter(f => f.meal === meal);
+    const mealCals = items.reduce((s,f) => s + f.cals, 0);
+    const mealPro = items.reduce((s,f) => s + f.pro, 0);
+
+    const sec = document.createElement('div');
+    sec.className = 'meal-section';
+    sec.innerHTML = `
+      <div class="meal-header">
+        <div class="meal-title">${MEAL_ICONS[meal]||'🍽'} ${meal}</div>
+        <div class="meal-cals">${Math.round(mealCals)} kcal • ${Math.round(mealPro)}g protein</div>
+      </div>
+      ${items.length === 0 ? `<div style="padding:10px 14px;font-size:.82rem;color:var(--muted)">No items logged yet.</div>` : ''}
+      ${items.map(f => `
+        <div class="food-item">
+          <div>
+            <div class="food-name">${f.name}</div>
+            <div class="food-serving">${f.serving}</div>
+          </div>
+          <div class="food-macros">
+            <div class="food-macro-badge"><div class="fmv" style="color:var(--accent2)">${Math.round(f.cals)}</div><div class="fml">kcal</div></div>
+            <div class="food-macro-badge"><div class="fmv" style="color:var(--accent4)">${Math.round(f.pro)}g</div><div class="fml">protein</div></div>
+            <div class="food-macro-badge"><div class="fmv" style="color:var(--accent3)">${Math.round(f.carb)}g</div><div class="fml">carbs</div></div>
+            <div class="food-macro-badge"><div class="fmv" style="color:var(--accent)">${Math.round(f.fat)}g</div><div class="fml">fat</div></div>
+            <button class="food-del" onclick="deleteFood(${f.id})">✕</button>
+          </div>
+        </div>
+      `).join('')}
+    `;
+    el.appendChild(sec);
+  });
+}
+
+function renderChart(data) {
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Today'];
+  const max = Math.max(...data, 1);
+  const colors = ['#7a86a022','#7a86a033','#7a86a044','#7a86a055','#7a86a077','#00e5a066','var(--accent)'];
+  const el = document.getElementById('weekChart');
+  el.innerHTML = '';
+  data.forEach((v, i) => {
+    const pct = (v / max) * 100;
+    el.innerHTML += `
+      <div class="chart-col">
+        <div class="chart-val" style="font-size:.7rem;color:var(--muted)">${v > 0 ? (v/1000).toFixed(1)+'K' : ''}</div>
+        <div class="chart-bar-wrap">
+          <div class="chart-bar" style="width:100%;height:${pct}%;background:${colors[i]};border:1px solid ${i===6?'var(--accent)':'transparent'}"></div>
+        </div>
+        <div class="chart-day" style="${i===6 ? 'color:var(--accent);font-weight:600' : ''}">${days[i]}</div>
+      </div>
+    `;
+  });
+}
+
+// ──────────────────── TOAST ────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ──────────────────── INIT ────────────────────
+loadState();
+updateDate();
+updateUI();
+setTab('dashboard');
+
+// Add some demo food on first load
+if (state.foods.length === 0 && !localStorage.getItem('fitpin_demo_shown')) {
+  state.foods = [
+    { id: 1, name: 'Oatmeal with Banana', cals: 320, pro: 10, carb: 58, fat: 6, meal: 'Breakfast', serving: '1 bowl' },
+    { id: 2, name: 'Grilled Chicken Breast', cals: 250, pro: 46, carb: 0, fat: 5, meal: 'Lunch', serving: '150g' },
+  ];
+  state.steps = 4230;
+  state.weeklySteps[6] = 4230;
+  localStorage.setItem('fitpin_demo_shown', '1');
+  saveState();
+  updateUI();
+}
+</script>
+</body>
+</html>
